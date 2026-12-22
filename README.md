@@ -9,7 +9,7 @@ GPL-3.0-or-later. Mod Trader is not made by or affiliated with Valve, Lo-Fi Game
 
 ## Using it
 
-1. Download the newest release from [Releases](https://github.com/Meitou-Modding-Ecosystem/ModTrader/releases) for your system, unpack it
+1. Download the newest release from [Releases](https://github.com/TheIvoryDisaster/ModTrader/releases) for your system, unpack it
    and run `ModTrader`.
 2. Mod Trader finds your Kenshi folder (the one Meitou's launcher uses, then Steam and GOG installs). If it shows none, press **Change
    Kenshi folder** and pick the folder that holds `data\gamedata.base`.
@@ -37,7 +37,7 @@ waiting. **Check for updates** asks the Workshop again, **Update** (or **Update 
 - **Nothing is re-hosted.** Mods come straight from Steam to your computer; this project stores and shares no one's mods.
 - **Verifiable downloads.** Every release is built from this repository's source by GitHub Actions (`.github/workflows/release.yml`), with a
   `SHA256SUMS.txt` and a build provenance attestation. Check a download with
-  `gh attestation verify ModTrader-<version>-win-x64.zip --repo Meitou-Modding-Ecosystem/ModTrader`. The program is not code-signed, so
+  `gh attestation verify ModTrader-<version>-win-x64.zip --repo TheIvoryDisaster/ModTrader`. The program is not code-signed, so
   Windows SmartScreen may warn the first time: choose **More info**, then **Run anyway**.
 
 ## Code signing policy
