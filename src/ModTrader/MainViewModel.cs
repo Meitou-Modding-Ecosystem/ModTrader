@@ -147,7 +147,7 @@ public partial class MainViewModel : ObservableObject, IFetchQuestions
     }
 
     [RelayCommand]
-    private static void OpenProjectPage() => Links.Open("https://github.com/Meitou-Modding-Ecosystem/ModTrader");
+    private static void OpenProjectPage() => Links.Open("https://github.com/TheIvoryDisaster/ModTrader");
 
     #endregion
 
