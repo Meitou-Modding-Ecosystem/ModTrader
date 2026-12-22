@@ -7,7 +7,8 @@ namespace ModTrader;
 /// </summary>
 /// <param name="Folder">Where SteamCMD put the item, on success.</param>
 /// <param name="Error">SteamCMD's reason, on failure.</param>
-public sealed record SteamCmdOutcome(string? Folder, string? Error)
+/// <param name="LoginFailed">Whether the anonymous login itself failed, which is Steam's servers (for example <c>Try another CM</c>).</param>
+public sealed record SteamCmdOutcome(string? Folder, string? Error, bool LoginFailed = false)
 {
     /// <summary>
     /// Whether the item was downloaded.
@@ -18,6 +19,11 @@ public sealed record SteamCmdOutcome(string? Folder, string? Error)
     /// Neither a success nor a failure line: SteamCMD only updated itself and quit, which it does on its first run.
     /// </summary>
     public bool NoAnswer => Folder is null && Error is null;
+
+    /// <summary>
+    /// Whether one more run may succeed: no answer, or a failed login (Steam's servers, never the item).
+    /// </summary>
+    public bool WorthRetrying => NoAnswer || LoginFailed;
 }
 
 /// <summary>
@@ -44,7 +50,7 @@ public static partial class SteamCmdOutput
             var login = LoginFailed().Match(line);
             if (login.Success) loginError ??= $"Steam login failed ({login.Groups["reason"].Value})";
         }
-        return new SteamCmdOutcome(null, loginError);
+        return new SteamCmdOutcome(null, loginError, loginError is not null);
     }
 
     [GeneratedRegex(@"^Success\. Downloaded item (?<id>\d+) to ""(?<path>[^""]+)""")]
