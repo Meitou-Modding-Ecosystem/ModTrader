@@ -33,6 +33,18 @@ public class SteamCmdOutputTests
         Assert.Equal("Steam login failed (No Connection)", SteamCmdOutput.Parse(["Logging in user 'anonymous' to Steam Public...FAILED (No Connection)"], 42).Error);
 
     [Fact]
+    public void A_busy_server_login_is_worth_retrying()
+    {
+        var outcome = SteamCmdOutput.Parse(["Logging in user 'anonymous' [U:1:0] to Steam Public...FAILED (Try another CM)"], 42);
+        Assert.Equal("Steam login failed (Try another CM)", outcome.Error);
+        Assert.True(outcome.WorthRetrying);
+    }
+
+    [Fact]
+    public void A_failed_item_is_not_retried() =>
+        Assert.False(SteamCmdOutput.Parse(["ERROR! Download item 42 failed (Failure)."], 42).WorthRetrying);
+
+    [Fact]
     public void A_self_update_alone_is_no_answer() =>
         Assert.True(SteamCmdOutput.Parse(["[ 99%] Downloading update...", "Update complete, launching Steamcmd..."], 42).NoAnswer);
 

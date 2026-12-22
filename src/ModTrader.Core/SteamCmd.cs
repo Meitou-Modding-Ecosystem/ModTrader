@@ -65,7 +65,7 @@ public sealed class SteamCmd(string folder, HttpClient http)
 
     /// <summary>
     /// Downloads Workshop item <paramref name="id"/> of Kenshi anonymously. <paramref name="output"/> gets SteamCMD's lines as they come. On
-    /// the first run SteamCMD only updates itself, so a run with no answer is made once more.
+    /// the first run SteamCMD only updates itself and a login can fail on a busy Steam server, so either is run once more.
     /// </summary>
     public async Task<SteamCmdOutcome> DownloadItemAsync(ulong id, Action<string>? output, CancellationToken cancel)
     {
@@ -76,7 +76,7 @@ public sealed class SteamCmd(string folder, HttpClient http)
         ];
 
         var outcome = SteamCmdOutput.Parse(await RunAsync(arguments, output, cancel), id);
-        if (outcome.NoAnswer) outcome = SteamCmdOutput.Parse(await RunAsync(arguments, output, cancel), id);
+        if (outcome.WorthRetrying) outcome = SteamCmdOutput.Parse(await RunAsync(arguments, output, cancel), id);
         return outcome.Downloaded ? outcome with { Folder = ItemFolder(id) } : outcome;
     }
 
