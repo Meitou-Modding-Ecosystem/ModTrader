@@ -40,6 +40,27 @@ waiting. **Check for updates** asks the Workshop again, **Update** (or **Update 
   `gh attestation verify ModTrader-<version>-win-x64.zip --repo Meitou-Modding-Ecosystem/ModTrader`. The program is not code-signed, so
   Windows SmartScreen may warn the first time: choose **More info**, then **Run anyway**.
 
+## Code signing policy
+
+Windows releases are being set up for free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/). Until the first signed release, downloads are unsigned.
+
+Only builds of this repository's `release` branch by `.github/workflows/release.yml` are signed, each one approved by hand.
+
+| Role | Who |
+| --- | --- |
+| Committers and reviewers | [TheIvoryDisaster](https://github.com/TheIvoryDisaster) |
+| Approvers | [TheIvoryDisaster](https://github.com/TheIvoryDisaster) |
+
+Changes reach `release` only through pull requests, and everyone in these roles must use multi-factor authentication on GitHub and
+SignPath.
+
+## Privacy
+
+Mod Trader sends no telemetry and collects nothing about you. It talks only to Valve's servers, and only for the mods you fetched: on start
+and on **Check for updates** it asks Steam's public Web API about their Workshop ids; on **Fetch** and **Update** SteamCMD downloads them
+anonymously; the list shows their pictures from Steam's image server; and once, on your yes, it downloads SteamCMD from Valve.
+
 ## Rules and courtesy
 
 Workshop mods belong to their authors. Fetch mods for your own game only, don't re-upload them anywhere, and respect an author who asks for
