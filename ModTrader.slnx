@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ModTrader.Core/ModTrader.Core.csproj" />
+    <Project Path="src/ModTrader/ModTrader.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ModTrader.Tests/ModTrader.Tests.csproj" />
+  </Folder>
+</Solution>
