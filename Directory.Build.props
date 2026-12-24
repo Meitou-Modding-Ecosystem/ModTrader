@@ -2,7 +2,7 @@
 
   <!-- The app's version lives only here: the release workflow tags and names its downloads from it. -->
   <PropertyGroup>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
   </PropertyGroup>
 
   <PropertyGroup>

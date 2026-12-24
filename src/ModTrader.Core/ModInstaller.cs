@@ -51,6 +51,20 @@ public static class ModInstaller
     public static string Target(string modsFolder, string name) => Path.Combine(modsFolder, name);
 
     /// <summary>
+    /// Whether <c>mods/&lt;a&gt;</c> and <c>mods/&lt;b&gt;</c> are one folder: the same name, or names differing only in case on a file system
+    /// that ignores case (Windows), where both names open the one folder and no folder has each name of its own.
+    /// </summary>
+    public static bool SameFolder(string modsFolder, string a, string b)
+    {
+        if (a == b) return true;
+        if (!a.Equals(b, StringComparison.OrdinalIgnoreCase)) return false;
+        if (!Directory.Exists(Target(modsFolder, a)) || !Directory.Exists(Target(modsFolder, b))) return false;
+
+        var names = Directory.EnumerateDirectories(modsFolder).Select(Path.GetFileName).ToHashSet(StringComparer.Ordinal);
+        return !(names.Contains(a) && names.Contains(b));
+    }
+
+    /// <summary>
     /// Copies <paramref name="itemFolder"/> to <c>mods/&lt;name&gt;</c>, replacing what is there. The copy goes to a temporary folder first;
     /// only when it is complete is the old folder moved aside, the new one moved in and the old one deleted.
     /// </summary>
