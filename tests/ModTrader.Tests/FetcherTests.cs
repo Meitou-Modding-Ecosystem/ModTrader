@@ -121,4 +121,58 @@ public class FetcherTests
         Assert.Equal(["New"], Directory.GetDirectories(mods).Select(Path.GetFileName));
         Assert.Equal("New", fetcher.Library.Mods[0].ModName);
     }
+
+    [Fact]
+    public async Task A_mod_file_renamed_only_in_case_keeps_its_folder()
+    {
+        using var temp = new TempFolder();
+        var fetcher = NewFetcher(temp);
+        string mods = Path.Combine(temp.Path, "mods");
+        temp.Write("v1/races.mod", "1");
+        temp.Write("v2/Races.mod", "2");
+        var answers = new Answers(true, true);
+
+        await fetcher.InstallAsync(Item(3, 1), Path.Combine(temp.Path, "v1"), mods, answers);
+        await fetcher.InstallAsync(Item(3, 2), Path.Combine(temp.Path, "v2"), mods, answers);
+
+        Assert.Equal(0, answers.ReplaceAsked);
+        Assert.Equal(["Races"], Directory.GetDirectories(mods).Select(Path.GetFileName));
+        Assert.Equal("2", File.ReadAllText(Path.Combine(mods, "Races", "Races.mod")));
+    }
+
+    [Fact]
+    public async Task Never_deletes_a_folder_another_item_now_holds()
+    {
+        using var temp = new TempFolder();
+        var fetcher = NewFetcher(temp);
+        string mods = Path.Combine(temp.Path, "mods");
+        temp.Write("a1/Races.mod", "a");
+        temp.Write("b/Races.mod", "b");
+        temp.Write("a2/Renamed.mod", "a2");
+        var answers = new Answers(true, true);
+
+        await fetcher.InstallAsync(Item(1, 1), Path.Combine(temp.Path, "a1"), mods, answers);
+        await fetcher.InstallAsync(Item(2, 1), Path.Combine(temp.Path, "b"), mods, answers);
+        await fetcher.InstallAsync(Item(1, 2), Path.Combine(temp.Path, "a2"), mods, answers);
+
+        Assert.Equal("b", File.ReadAllText(Path.Combine(mods, "Races", "Races.mod")));
+    }
+
+    [Fact]
+    public async Task Removing_an_item_keeps_a_folder_another_item_now_holds()
+    {
+        using var temp = new TempFolder();
+        var fetcher = NewFetcher(temp);
+        string mods = Path.Combine(temp.Path, "mods");
+        temp.Write("a/Races.mod", "a");
+        temp.Write("b/Races.mod", "b");
+        var answers = new Answers(true, true);
+
+        await fetcher.InstallAsync(Item(1, 1), Path.Combine(temp.Path, "a"), mods, answers);
+        await fetcher.InstallAsync(Item(2, 1), Path.Combine(temp.Path, "b"), mods, answers);
+        fetcher.Remove(fetcher.Library.Find(1)!, mods, deleteFolder: true);
+
+        Assert.Equal("b", File.ReadAllText(Path.Combine(mods, "Races", "Races.mod")));
+        Assert.Equal(2ul, Assert.Single(fetcher.Library.Mods).Id);
+    }
 }
