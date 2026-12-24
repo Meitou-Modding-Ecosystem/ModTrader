@@ -1,70 +1,92 @@
-# Meitou mod template
+# Mod Trader
 
-Template for a [MeitouClient](https://github.com/Meitou-Modding-Ecosystem/MeitouClient) code mod repo in the Meitou-Modding-Ecosystem
-org. GPL-3.0-or-later.
+A small open-source desktop app that fetches **Kenshi Steam Workshop mods** into the `mods` folder that
+[Meitou](https://github.com/VlcekM/MeitouClient) (and Kenshi) load mods from, without a Steam account. It is for players whose Kenshi is not
+the Steam version, for example GOG. If you own Kenshi on Steam, Meitou's launcher already does this through your Steam client: use **Sync
+workshop** on its Mods page.
 
-- Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).
-- Setting up the repos on your machine: [docs/local-development.md](docs/local-development.md).
-- Instructing agents on a change that spans repos: [docs/agents-across-repos.md](docs/agents-across-repos.md).
-- Agent rules for the engine pin, versions, CI and releases: [CLAUDE.md](CLAUDE.md) (same as `AGENTS.md`); step-by-step procedures:
-  `.claude/skills/meitou-engine-release`.
-- Checking a built mod against the newest Meitou release (CI does it on every PR): [docs/refcheck.md](docs/refcheck.md).
-- Publishing the mod to the Steam Workshop for the first time, then on every release: [docs/steam-workshop.md](docs/steam-workshop.md).
-- Turning `.glb` models (Meshy, Hi3D, Blender) into buildable structures, no FCS needed: [docs/structures.md](docs/structures.md);
-  getting a generated model's polycount, size and textures right first: [docs/model-prep.md](docs/model-prep.md).
+GPL-3.0-or-later. Mod Trader is not made by or affiliated with Valve, Lo-Fi Games or the Meitou project.
 
-## Use this template
+## Using it
 
-1. Create the repo from this template on GitHub (Use this template > Create a new repository), then clone it with
-   `git clone --recurse-submodules <your repo URL>`.
-2. Rename `ExampleMod` to your mod's name: the folders `ExampleMod` and `ExampleMod.Tests`, the files inside them named `ExampleMod*`, the
-   `AssemblyName`/`RootNamespace` in both `.csproj` files, the namespaces, and the paths in `MeitouMod.slnx` (rename that file too).
-3. In `meitou.json` set `id` (`<author-or-mod>.<name>`), `assemblies` and `entry`; keep the version only there.
-   Ask for a number block if the mod will claim task types or dialogue codes, and fill in `## Numbers` below.
-   In `.github/workflows/release.yml` set the tag prefix, `mod-folder` and `slug` (`<mod-name>`, as in the tag `<mod-name>-v<version>`).
-   Replace the line in `<Mod>/changes.json`: the What's new window players see after an update
-   ([what's new](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/whats-new.md)). Each version bump that changes what players
-   get adds an entry at its top.
-4. Open the `.slnx` in Visual Studio and press F5 ([docs/play.md](docs/play.md)).
+1. Download the newest release from [Releases](https://github.com/TheIvoryDisaster/ModTrader/releases) for your system, unpack it
+   and run `ModTrader`.
+2. Mod Trader finds your Kenshi folder (the one Meitou's launcher uses, then Steam and GOG installs). If it shows none, press **Change
+   Kenshi folder** and pick the folder that holds `data\gamedata.base`.
+3. Copy a mod's link from its Steam Workshop page, paste it into the box and press **Fetch**. Several links or ids at once work too.
+4. The first time, Mod Trader asks before it downloads SteamCMD, Valve's command-line Steam tool, from Valve's own server.
+5. The mod lands in `Kenshi\mods\<mod name>\`. Enable it in Meitou's launcher.
 
-## Numbers
+The list shows every mod fetched with Mod Trader: its picture, your version, the Workshop's newest version and whether an update is
+waiting. **Check for updates** asks the Workshop again, **Update** (or **Update all**) fetches the newest version and replaces the folder,
+**Remove** deletes the folder and forgets the mod (a folder another mod in the list now uses is kept).
 
-Task types (`AddGoalType`, `AddJobType`) and dialogue codes (`AddDialogueCondition`, `AddDialogueEffect`) are shared by every loaded mod, and the
-game refuses a mod that claims one already taken. Each mod claims numbers only inside its own block of 100
-([mod number blocks](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md)) and lists them here; `NumbersTests` checks
-the list against the block. Replace this paragraph with the mod's block line, e.g. `Block 4400-4499`, and a table:
+## Safety
 
-| Number | Pool | Use |
+- **No accounts or passwords.** SteamCMD logs in anonymously. Mod Trader never asks for, stores or sends any Steam login.
+- **Its own SteamCMD.** It downloads SteamCMD from `steamcdn-a.akamaihd.net` (Valve) into `%LocalAppData%\ModTrader\steamcmd` and, on
+  Windows, refuses to keep it unless the program carries a valid code signature from Valve. It never reads or runs another SteamCMD, so a
+  SteamCMD with a saved login stays untouched.
+- **Only what you ask for.** Nothing downloads in the background. Only public Kenshi Workshop items are accepted (checked with Steam's
+  public Web API first).
+- **Only the mods folder.** It writes only to its own folder and `Kenshi\mods\<mod name>\`. A mod's name comes from its `.mod` file and must
+  be a plain folder name. A folder it did not install is replaced only after you agree. Updates are copied to a temporary folder first, so a
+  failed update keeps the old version.
+- **Code mods are flagged.** A mod with a DLL or a Meitou code mod manifest runs code on your computer when enabled. Mod Trader asks
+  before installing one and marks it "runs code".
+- **Nothing is re-hosted.** Mods come straight from Steam to your computer; this project stores and shares no one's mods.
+- **Verifiable downloads.** Every release is built from this repository's source by GitHub Actions (`.github/workflows/release.yml`), with a
+  `SHA256SUMS.txt` and a build provenance attestation. Check a download with
+  `gh attestation verify ModTrader-<version>-win-x64.zip --repo TheIvoryDisaster/ModTrader`. The program is not code-signed, so
+  Windows SmartScreen may warn the first time: choose **More info**, then **Run anyway**.
+
+## Code signing policy
+
+Windows releases are being set up for free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/). Until the first signed release, downloads are unsigned.
+
+Only builds of this repository's `release` branch by `.github/workflows/release.yml` are signed, each one approved by hand.
+
+| Role | Who |
+| --- | --- |
+| Committers and reviewers | [TheIvoryDisaster](https://github.com/TheIvoryDisaster) |
+| Approvers | [TheIvoryDisaster](https://github.com/TheIvoryDisaster) |
+
+Changes reach `release` only through pull requests, and everyone in these roles must use multi-factor authentication on GitHub and
+SignPath.
+
+## Privacy
+
+Mod Trader sends no telemetry and collects nothing about you. It talks only to Valve's servers, and only for the mods you fetched: on start
+and on **Check for updates** it asks Steam's public Web API about their Workshop ids; on **Fetch** and **Update** SteamCMD downloads them
+anonymously; the list shows their pictures from Steam's image server; and once, on your yes, it downloads SteamCMD from Valve.
+
+## Rules and courtesy
+
+Workshop mods belong to their authors. Fetch mods for your own game only, don't re-upload them anywhere, and respect an author who asks for
+their mod not to be used outside Steam. Whether Steam lets anonymous downloads of Kenshi's Workshop continue is Valve's choice; if it stops,
+Mod Trader will say SteamCMD could not download the item.
+
+## Files
+
+| What | Where (Windows) | Where (Linux) |
 | --- | --- | --- |
+| Settings and the list of fetched mods | `%LocalAppData%\ModTrader\library.json` | `~/.local/share/ModTrader/library.json` |
+| SteamCMD and its temporary downloads | `%LocalAppData%\ModTrader\steamcmd` | `~/.local/share/ModTrader/steamcmd` |
 
-## Layout
+Deleting the `ModTrader` folder removes everything but the mods themselves.
 
-- `engine/`: MeitouClient as a git submodule, pinned to the engine commit the mod builds against. `git pull` does not move it: after
-  every pull run `powershell -ExecutionPolicy Bypass -File tools\Update-Local.ps1 -Clean -Build`
-  ([keep clones current](docs/local-development.md#keep-clones-current)).
-- `<Mod>/`: the mod's project, `meitou.json` and `changes.json` (the What's new list, newest first). `<Mod>.Tests/`: its tests (synthetic worlds, no game install needed).
-  `<Mod>.Data/` (optional): a generator that writes `<Mod>.mod` from the installed game. `<Mod>/Structures/` (optional): `.glb` models
-  imported as buildable structures on deploy ([docs/structures.md](docs/structures.md)).
-- `meitou.lock.json`: the framework releases the mods build against
-  ([framework lock](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/framework-lock.md)); the Framework update workflow moves it
-  to new releases and merges when CI passes ([framework update](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/framework-update.md)).
-- `Play/`: one-click build, deploy and run.
-- `tools/`: `Update-Local.ps1`, the local pull and engine-pin check ([keep clones current](docs/local-development.md#keep-clones-current));
-  `Switch-Engine.ps1` and `Use-ForkEngine.ps1`, local engine switching ([play every mod on the fork](docs/local-development.md#play-every-mod-on-the-fork));
-  `refcheck.sh` and `RefCheck/`, the engine-reference check ([docs/refcheck.md](docs/refcheck.md)); `StructureImport/`, the model import ([docs/structures.md](docs/structures.md)); `model-info.py` and `prepare-model.py`,
-  model checks and texture shrinking ([docs/model-prep.md](docs/model-prep.md)).
-- `Directory.Build.props` imports the engine's, so mods build with the game's settings (warnings are errors).
-- `Directory.Build.rsp` stamps the engine references as the oldest Meitou release the mods support, equal to each `gameVersion` floor: the
-  game refuses a mod referencing a newer engine stamp, and the submodule builds `1.0.0.0`
-  ([versioning](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/versioning.md)). The Meitou compatibility workflow checks the
-  mods daily against new Meitou releases ([meitou compat](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/meitou-compat.md)).
+## Building
 
-## Branches
+Requires the .NET 10 SDK.
 
-PRs into `beta`; CI (build and tests) must pass. `beta` is promoted to `main` once tested in play, and production goes through a PR to
-`release`. Each merge into `release` tags it `<slug>-v<version>` and publishes the mod's zip (`.github/workflows/release.yml`) unless that
-tag exists; `tools\Tag-Release.ps1` is the manual fallback.
+```powershell
+dotnet test --project tests/ModTrader.Tests
+dotnet run --project src/ModTrader
+```
 
-- A new repo gets only `beta` from the template; its first push runs `.github/workflows/branches.yml`, which creates `main` and `release`
-  from `beta` (without publishing anything). Run it by hand (Actions > Permanent branches) if a branch is ever missing.
-- New-repository branch protections and permanent beta/main/release reviews: [docs/branch-policy.md](docs/branch-policy.md). Templates copy source; GutenStructure applies settings through reconciliation.
+| Path | What |
+| --- | --- |
+| `src/ModTrader.Core` | Workshop links and the Web API, SteamCMD, finding Kenshi, installing into the mods folder, the library |
+| `src/ModTrader` | The window (Avalonia) |
+| `tests/ModTrader.Tests` | Tests of the core |

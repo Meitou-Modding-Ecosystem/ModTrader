@@ -1,0 +1,88 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:ModTrader.App"
+        x:Class="ModTrader.App.MainWindow"
+        x:DataType="app:MainViewModel"
+        Title="Mod Trader"
+        Width="900" Height="680" MinWidth="640" MinHeight="420"
+        Background="#18191C">
+  <DockPanel Margin="16">
+
+    <!-- Header: what the app does and where mods go. -->
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+      <TextBlock Text="Mod Trader" FontSize="24" FontWeight="SemiBold" />
+      <TextBlock Classes="muted" TextWrapping="Wrap"
+                 Text="Fetch Kenshi Steam Workshop mods into the folder Meitou loads mods from. No Steam account needed." />
+      <DockPanel Margin="0,6,0,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+          <Button Content="Open mods folder" Command="{Binding OpenModsFolderCommand}" IsEnabled="{Binding HasKenshi}" />
+          <Button Content="Change Kenshi folder" Command="{Binding ChooseKenshiCommand}" />
+        </StackPanel>
+        <TextBlock Text="{Binding KenshiText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </StackPanel>
+
+    <!-- Add a mod by link. -->
+    <Border DockPanel.Dock="Top" Classes="card">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Fetch" Margin="8,0,0,0" Command="{Binding AddCommand}" IsDefault="True"
+                Classes="accent" />
+        <TextBox Text="{Binding LinkText}" Watermark="Paste Workshop links or item ids (one or more)" />
+      </DockPanel>
+    </Border>
+
+    <!-- Status line. -->
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <Button DockPanel.Dock="Right" Content="About / source" Command="{Binding OpenProjectPageCommand}" Classes="muted" />
+      <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" IsVisible="{Binding Busy}" Width="80" Margin="0,0,8,0" />
+      <TextBlock Text="{Binding Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+
+    <!-- List toolbar. -->
+    <DockPanel DockPanel.Dock="Top" Margin="0,4,0,8">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+        <Button Content="Check for updates" Command="{Binding CheckCommand}" />
+        <Button Content="Update all" Command="{Binding UpdateAllCommand}" />
+      </StackPanel>
+      <TextBlock Text="Mods fetched with Mod Trader" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+    </DockPanel>
+
+    <Panel>
+      <TextBlock IsVisible="{Binding IsEmpty}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                 TextAlignment="Center" TextWrapping="Wrap" MaxWidth="460"
+                 Text="Nothing fetched yet. Copy a mod's link from its Steam Workshop page, paste it above and press Fetch." />
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Mods}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="app:ModRowViewModel">
+              <Border Classes="card">
+                <DockPanel>
+                  <Border DockPanel.Dock="Left" Width="96" Height="96" CornerRadius="6" ClipToBounds="True" Background="#2F3238"
+                          Margin="0,0,12,0">
+                    <Image Source="{Binding Preview}" Stretch="UniformToFill" />
+                  </Border>
+                  <StackPanel DockPanel.Dock="Right" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Content="{Binding UpdateLabel}" Command="{Binding UpdateCommand}" IsEnabled="{Binding CanUpdate}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Classes="accent" />
+                    <Button Content="Workshop page" Command="{Binding OpenPageCommand}" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" />
+                    <Button Content="Remove" Command="{Binding RemoveCommand}" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <Border Classes="pill" Background="{Binding StateBrush}">
+                      <TextBlock Text="{Binding StateText}" FontSize="12" />
+                    </Border>
+                    <TextBlock Classes="muted" Text="{Binding VersionText}" FontSize="12" />
+                    <TextBlock Classes="muted" Text="{Binding FolderText}" FontSize="12" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</Window>
