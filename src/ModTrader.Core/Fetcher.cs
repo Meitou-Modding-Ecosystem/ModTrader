@@ -76,7 +76,8 @@ public sealed class Fetcher(SteamWorkshopApi workshop, SteamCmd steamCmd, Librar
         if (!Owns(existing, name, modsFolder) && !await questions.ReplaceFolderAsync(item, name)) return FetchResult.Declined;
 
         ModInstaller.Install(itemFolder, modsFolder, name);
-        if (existing is not null && existing.ModName != name) ModInstaller.Remove(modsFolder, existing.ModName);
+        if (existing is not null && !ModInstaller.SameFolder(modsFolder, existing.ModName, name) && !HeldByOther(existing, modsFolder))
+            ModInstaller.Remove(modsFolder, existing.ModName);
 
         var entry = existing ?? new LibraryEntry { Id = item.Id };
         entry.Title = item.Title;
@@ -98,9 +99,16 @@ public sealed class Fetcher(SteamWorkshopApi workshop, SteamCmd steamCmd, Librar
     bool Owns(LibraryEntry? existing, string name, string modsFolder)
     {
         if (!Directory.Exists(ModInstaller.Target(modsFolder, name))) return true;
-        if (Library.Mods.Any(m => m.ModName == name && m != existing)) return false;
-        return existing?.ModName == name;
+        if (Library.Mods.Any(m => m != existing && ModInstaller.SameFolder(modsFolder, m.ModName, name))) return false;
+        return existing is not null && ModInstaller.SameFolder(modsFolder, existing.ModName, name);
     }
+
+    /// <summary>
+    /// Whether another entry's folder is <paramref name="entry"/>'s too (the player let another item replace it), so deleting it for
+    /// <paramref name="entry"/> would delete the other item's mod.
+    /// </summary>
+    bool HeldByOther(LibraryEntry entry, string modsFolder) =>
+        Library.Mods.Any(m => m != entry && ModInstaller.SameFolder(modsFolder, m.ModName, entry.ModName));
 
     /// <summary>
     /// The Workshop's details of every mod in the library, by id; empty when Steam cannot be reached.
@@ -119,7 +127,7 @@ public sealed class Fetcher(SteamWorkshopApi workshop, SteamCmd steamCmd, Librar
     /// </summary>
     public void Remove(LibraryEntry entry, string? modsFolder, bool deleteFolder)
     {
-        if (deleteFolder && modsFolder is not null) ModInstaller.Remove(modsFolder, entry.ModName);
+        if (deleteFolder && modsFolder is not null && !HeldByOther(entry, modsFolder)) ModInstaller.Remove(modsFolder, entry.ModName);
         Library.Mods.Remove(entry);
         Save();
     }

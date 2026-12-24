@@ -19,7 +19,7 @@ GPL-3.0-or-later. Mod Trader is not made by or affiliated with Valve, Lo-Fi Game
 
 The list shows every mod fetched with Mod Trader: its picture, your version, the Workshop's newest version and whether an update is
 waiting. **Check for updates** asks the Workshop again, **Update** (or **Update all**) fetches the newest version and replaces the folder,
-**Remove** deletes the folder and forgets the mod.
+**Remove** deletes the folder and forgets the mod (a folder another mod in the list now uses is kept).
 
 ## Safety
 
